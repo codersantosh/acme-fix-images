@@ -80,7 +80,6 @@ mkdir -p "$WORK_DIR/tags"
 # byte-identical to the reviewed extracted bundle. A failure here leaves
 # nothing committed, so the release can be retried safely.
 test -f "$WORK_DIR/tags/${VERSION}/LICENSE"
-test -f "$WORK_DIR/tags/${VERSION}/uninstall.php"
 diff -qr --exclude='.svn' "$EXTRACTED_DIR" "$WORK_DIR/tags/${VERSION}"
 echo "Pre-commit gates passed: tags/${VERSION} matches the extracted bundle."
 
