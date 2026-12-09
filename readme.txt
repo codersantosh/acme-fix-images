@@ -1,12 +1,13 @@
 === Acme Fix Images - Regenerate Thumbnails ===
 Contributors: acmethemes, codersantosh
-Donate link: http://www.acmethemes.com/
+Donate link: https://www.acmethemes.com/
 Tags: regenerate-thumbnails, post-thumbnails, featured images, image crop
-Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 2.0.4
+Requires at least: 6.5
+Requires PHP: 7.2
+Tested up to: 7.2
+Stable tag: 2.0.5
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Fix image sizes after you have changed image sizes from Media Settings. Ensure your images display consistently across your website.
 
@@ -48,6 +49,14 @@ There are several reasons why you might need to regenerate thumbnails. These inc
 
 
 == Changelog ==
+
+= 2.0.5 – 2026-12-09 =
+* Fixed: Image regeneration settings endpoint validates all inputs — missing, non-scalar, or wrongly-typed parameters now return a 400 JSON error instead of PHP warnings or a fatal TypeError, and unknown attachment IDs no longer report a false success. Trailing commas in function calls (a PHP 7.3+ syntax) were also removed so the declared PHP 7.2 minimum is real.
+* Fixed: Attachment metadata generation no longer warns when a selected size has no crop setting (falls back to the size's configured crop), and missing attachments/thumbnail dimensions are handled safely.
+* Fixed: The single-image "Fix Images" button on the media screen only reports success when the regenerated attachment is actually returned.
+* Fixed: Admin menu/settings links no longer warn if the white-label filter omits menu info.
+* Changed: Minimum requirements declared honestly — WordPress 6.5+ and PHP 7.2+ for this plugin (previously WordPress 5.0 with no PHP requirement). Note Advanced Import 2.0.0+, used by the companion demo-import flow, itself requires PHP 7.4+. Tested up to WordPress 7.2.
+* Added: Direct-access guards on remaining include files.
 
 = 2.0.4 =
 * Added: WordPress latest compatibility

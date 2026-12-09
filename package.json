@@ -1,6 +1,6 @@
 {
 	"name": "acme-fix-images",
-	"version": "1.0.0",
+	"version": "2.0.5",
 	"description": "Fix image sizes after you have changed image sizes from Media Settings.",
 	"author": "codersantosh",
 	"license": "GPL-2.0-or-later",
