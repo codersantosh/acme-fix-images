@@ -1,4 +1,7 @@
 <?php // phpcs:ignore Class file names should be based on the class name with "class-" prepended.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 /**
  * The admin-specific functionality of the plugin.
  *
@@ -62,7 +65,13 @@ class Acme_Fix_Images_Admin {
 	public function add_admin_menu() {
 
 		$white_label     = acme_fix_images_include()->get_white_label();
-		$this->menu_info = $white_label['admin_menu_page'];
+		$menu_defaults   = array(
+			'page_title' => esc_html__( 'Acme Fix Images', 'acme-fix-images' ),
+			'menu_title' => esc_html__( 'Acme Fix Images', 'acme-fix-images' ),
+			'menu_slug'  => ACME_FIX_IMAGES_PLUGIN_NAME,
+			'position'   => null,
+		);
+		$this->menu_info = isset( $white_label['admin_menu_page'] ) && is_array( $white_label['admin_menu_page'] ) ? array_merge( $menu_defaults, $white_label['admin_menu_page'] ) : $menu_defaults;
 
 		add_submenu_page(
 			'themes.php',
@@ -71,7 +80,7 @@ class Acme_Fix_Images_Admin {
 			'manage_options',
 			$this->menu_info['menu_slug'],
 			array( $this, 'add_setting_root_div' ),
-			$this->menu_info['position'],
+			$this->menu_info['position']
 		);
 	}
 
@@ -245,8 +254,8 @@ class Acme_Fix_Images_Admin {
 				'resizeImg' => $this->get_resize_image_schema(),
 				'paged'     => array(
 					'type' => 'integer',
-				),
-			),
+				)
+			)
 		);
 
 		return array(
@@ -282,8 +291,10 @@ class Acme_Fix_Images_Admin {
 						},
 						data: "action=regen&id=<?php echo absint( $post->ID ); ?>",
 						success: function(result) {
-							if (result != '-1') {
+							if (result && result.attachment) {
 								acmeFixImageSetMessage("<?php esc_html_e( 'Done.', 'acme-fix-images' ); ?>");
+							} else {
+								acmeFixImageSetMessage("<?php esc_html_e( 'Error', 'acme-fix-images' ); ?>");
 							}
 						},
 						error: function(request, status, error) {
@@ -326,7 +337,8 @@ class Acme_Fix_Images_Admin {
 	 * @return array settings schema for this plugin.
 	 */
 	public function add_plugin_links( $actions, $plugin_file, $plugin_data, $context ) {
-		$actions[] = '<a href="' . esc_url( menu_page_url( $this->menu_info['menu_slug'], false ) ) . '">Settings</a>';
+		$menu_slug = isset( $this->menu_info['menu_slug'] ) ? $this->menu_info['menu_slug'] : ACME_FIX_IMAGES_PLUGIN_NAME;
+		$actions[] = '<a href="' . esc_url( menu_page_url( $menu_slug, false ) ) . '">Settings</a>';
 		return $actions;
 	}
 }

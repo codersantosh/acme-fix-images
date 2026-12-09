@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 /**
  * Reusable functions.
  *
@@ -84,21 +87,22 @@ if ( ! function_exists( 'acme_fix_images_get_image_sizes' ) ) :
 			$sizes[ $s ]['name'] = $s;
 
 			if ( isset( $_wp_additional_image_sizes[ $s ]['width'] ) ) {
-				$sizes[ $s ]['width'] = intval( $_wp_additional_image_sizes[ $s ]['width'] );
+				$sizes[ $s ]['width'] = absint( $_wp_additional_image_sizes[ $s ]['width'] );
 			} else {
-				$sizes[ $s ]['width'] = get_option( "{$s}_size_w" );
+				$sizes[ $s ]['width'] = absint( get_option( "{$s}_size_w" ) );
 			}
 
 			if ( isset( $_wp_additional_image_sizes[ $s ]['height'] ) ) {
-				$sizes[ $s ]['height'] = intval( $_wp_additional_image_sizes[ $s ]['height'] );
+				$sizes[ $s ]['height'] = absint( $_wp_additional_image_sizes[ $s ]['height'] );
 			} else {
-				$sizes[ $s ]['height'] = get_option( "{$s}_size_h" );
+				$sizes[ $s ]['height'] = absint( get_option( "{$s}_size_h" ) );
 			}
 
 			if ( isset( $_wp_additional_image_sizes[ $s ]['crop'] ) ) {
-				$sizes[ $s ]['crop'] = intval( $_wp_additional_image_sizes[ $s ]['crop'] );
+				$crop = $_wp_additional_image_sizes[ $s ]['crop'];
+				$sizes[ $s ]['crop'] = is_array( $crop ) ? array_map( 'absint', $crop ) : rest_sanitize_boolean( $crop );
 			} else {
-				$sizes[ $s ]['crop'] = get_option( "{$s}_crop" );
+				$sizes[ $s ]['crop'] = rest_sanitize_boolean( get_option( "{$s}_crop" ) );
 			}
 		}
 
@@ -125,6 +129,19 @@ if ( ! function_exists( 'acme_fix_images_wp_generate_attachment_metadata' ) ) :
 		if ( ! function_exists( 'file_is_displayable_image' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
+		if ( ! $attachment ) {
+			return apply_filters(
+				'acme_fix_images_wp_generate_attachment_metadata',
+				array(
+					'msg'      => array( esc_html__( 'Attachment should be an image. ID: ', 'acme-fix-images' ) . esc_html( $attachment_id ) ),
+					'metadata' => array(),
+				),
+				$attachment_id,
+				$file,
+				$allowed_sizes,
+				$thumbnail_data
+			);
+		}
 		$msg      = array();
 		$metadata = array();
 
@@ -149,7 +166,7 @@ if ( ! function_exists( 'acme_fix_images_wp_generate_attachment_metadata' ) ) :
 
 					} else {
 						$msg[]             = esc_html__( 'Regenerated: ', 'acme-fix-images' ) . esc_html( $size );
-						$intermediate_size = image_make_intermediate_size( $file, $size_data['width'], $size_data['height'], $thumbnail_data[ $size ]['crop'] );
+						$intermediate_size = image_make_intermediate_size( $file, $size_data['width'], $size_data['height'], isset( $thumbnail_data[ $size ]['crop'] ) ? $thumbnail_data[ $size ]['crop'] : $size_data['crop'] );
 					}
 
 					if ( $intermediate_size ) {
@@ -227,13 +244,13 @@ if ( ! function_exists( 'acme_fix_images_delete_old' ) ) :
 					if ( $file_path !== $original_file_path ) {
 						if ( $filesystem->exists( $file_path ) ) {
 							if ( $filesystem->delete( $file_path ) ) {
-								$msg[] = esc_html__( 'Deleted: ', 'acme-fix-images' ) . sprintf( '%dx%d', $size_data['width'], $size_data['height'] );
+								$msg[] = esc_html__( 'Deleted: ', 'acme-fix-images' ) . sprintf( '%dx%d', absint( $size_data['width'] ?? 0 ), absint( $size_data['height'] ?? 0 ) );
 
 							} else {
-								$msg[] = esc_html__( 'Delete failed: ', 'acme-fix-images' ) . sprintf( '%dx%d', $size_data['width'], $size_data['height'] );
+								$msg[] = esc_html__( 'Delete failed: ', 'acme-fix-images' ) . sprintf( '%dx%d', absint( $size_data['width'] ?? 0 ), absint( $size_data['height'] ?? 0 ) );
 							}
 						} else {
-							$msg[] = esc_html__( 'Not exists: ', 'acme-fix-images' ) . sprintf( '%dx%d', $size_data['width'], $size_data['height'] );
+							$msg[] = esc_html__( 'Not exists: ', 'acme-fix-images' ) . sprintf( '%dx%d', absint( $size_data['width'] ?? 0 ), absint( $size_data['height'] ?? 0 ) );
 						}
 					} else {
 						$msg[] = esc_html__( 'Original file cannot be deleted', 'acme-fix-images' );
@@ -275,7 +292,7 @@ if ( ! function_exists( 'acme_fix_images_get_white_label' ) ) :
 			)
 		);
 		if ( ! empty( $key ) ) {
-			return $options[ $key ];
+			return isset( $options[ $key ] ) ? $options[ $key ] : null;
 		} else {
 			return $options;
 		}

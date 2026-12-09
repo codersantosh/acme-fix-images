@@ -132,8 +132,25 @@ if ( ! class_exists( 'Acme_Fix_Images_Api_Settings' ) ) {
 				);
 			}
 
+			$sanitized_options = array_merge(
+				array(
+					'imgType'   => 'all',
+					'postTypes' => array( 'post', 'page' ),
+					'paged'     => 1,
+				),
+				is_array( $sanitized_options ) ? $sanitized_options : array()
+			);
+			if ( ! in_array( $sanitized_options['imgType'], array( 'all', 'featured' ), true ) ) {
+				$sanitized_options['imgType'] = 'all';
+			}
+			$sanitized_options['paged'] = max( 1, absint( $sanitized_options['paged'] ) );
+			if ( ! is_array( $sanitized_options['postTypes'] ) || empty( $sanitized_options['postTypes'] ) ) {
+				$sanitized_options['postTypes'] = array( 'post', 'page' );
+			}
+
 			$total_posts = 0;
 			$max_pages   = 0;
+			$items       = array();
 
 			if ( 'all' === $sanitized_options['imgType'] ) {
 				$args = array(
@@ -196,77 +213,120 @@ if ( ! class_exists( 'Acme_Fix_Images_Api_Settings' ) ) {
 		 */
 		public function update_item( $request ) {
 			$params = $request->get_params();
+			if ( ! is_array( $params ) ) {
+				$params = array();
+			}
 
-			if ( 'pre' === $params['action'] ) {
+			$action = isset( $params['action'] ) && is_scalar( $params['action'] ) ? sanitize_text_field( (string) $params['action'] ) : '';
+			if ( 'pre' !== $action && 'regen' !== $action ) {
+				return new WP_Error(
+					'rest_missing_param',
+					__( 'Missing or invalid action.', 'acme-fix-images' ),
+					array( 'status' => 400 )
+				);
+			}
+
+			if ( 'pre' === $action ) {
 				/* return array of attachment ids */
 				return $this->pre_regen( $request );
-			} elseif ( 'regen' === $params['action'] ) {
-				/*
-				Get parameters id, resizeImg deleteOld, and thumbnails.
-				action is already processed
-				*/
-				$id = absint( $params['id'] );
-				if ( isset( $params['thumbnails'] ) ) {
-					$thumbnails = $params['thumbnails'];
-				} else {
-					$thumbnails = array_keys( acme_fix_images_get_image_sizes() );
-				}
+			}
 
-				$thumbnails = array_map( 'sanitize_text_field', $thumbnails );
+			/*
+			Get parameters id, resizeImg deleteOld, and thumbnails.
+			action is already processed
+			*/
+			$id = isset( $params['id'] ) && is_scalar( $params['id'] ) ? absint( $params['id'] ) : 0;
 
-				if ( isset( $params['resizeImg'] ) ) {
-					$resize_image = $params['resizeImg'];
-				} else {
-					$resize_image = array();
-
-					foreach ( $thumbnails as $size ) {
-						$resize_image[ $size ] = array(
-							'on'   => true,
-							'crop' => true,
-						);
-					}
-				}
-
-				$resize_image_schema = acme_fix_images_admin()->get_resize_image_schema();
-
-				$sanitized_options = rest_sanitize_value_from_schema( $resize_image, $resize_image_schema );
-
-				if ( is_wp_error( $sanitized_options ) ) {
+			if ( isset( $params['thumbnails'] ) ) {
+				if ( ! is_array( $params['thumbnails'] ) ) {
 					return new WP_Error(
-						'rest_invalid_stored_value',
-						/* translators: %s: Property name. */
-						sprintf( __( 'The %s property has an invalid stored value, and cannot be updated to null.', 'acme-fix-images' ), ACME_FIX_IMAGES_OPTION_NAME ),
-						array( 'status' => 500 )
+						'rest_invalid_param',
+						__( 'Invalid thumbnails parameter.', 'acme-fix-images' ),
+						array( 'status' => 400 )
 					);
 				}
-
-				if ( $id && $thumbnails && $sanitized_options ) {
-					$file_path = get_attached_file( $id );
-
-					if ( false !== $file_path && file_exists( $file_path ) ) {
-						set_time_limit( 150 );
-						/* Delete old images */
-						$deleted_msg = array();
-						if ( isset( $params['deleteOld'] ) && $params['deleteOld'] ) {
-							$deleted_msg = acme_fix_images_delete_old( $id, $file_path );
+				$thumbnails = array();
+				foreach ( $params['thumbnails'] as $thumbnail ) {
+					if ( is_scalar( $thumbnail ) ) {
+						$thumbnail = sanitize_text_field( (string) $thumbnail );
+						if ( '' !== $thumbnail ) {
+							$thumbnails[] = $thumbnail;
 						}
-
-						$get_metadata = acme_fix_images_wp_generate_attachment_metadata( $id, $file_path, $thumbnails, $sanitized_options );
-
-						wp_update_attachment_metadata( $id, $get_metadata['metadata'] );
-
-						return rest_ensure_response(
-							array(
-								'deleted_log' => $deleted_msg,
-								'attachment'  => get_post( $id ),
-								'created_log' => $get_metadata['msg'],
-							)
-						);
 					}
+				}
+			} else {
+				$thumbnails = array_keys( acme_fix_images_get_image_sizes() );
+			}
+
+			if ( isset( $params['resizeImg'] ) ) {
+				if ( ! is_array( $params['resizeImg'] ) ) {
+					return new WP_Error(
+						'rest_invalid_param',
+						__( 'Invalid resizeImg parameter.', 'acme-fix-images' ),
+						array( 'status' => 400 )
+					);
+				}
+				$resize_image = $params['resizeImg'];
+			} else {
+				$resize_image = array();
+
+				foreach ( $thumbnails as $size ) {
+					$resize_image[ $size ] = array(
+						'on'   => true,
+						'crop' => true,
+					);
 				}
 			}
 
-			return null;
+			$resize_image_schema = acme_fix_images_admin()->get_resize_image_schema();
+
+			$sanitized_options = rest_sanitize_value_from_schema( $resize_image, $resize_image_schema );
+
+			if ( is_wp_error( $sanitized_options ) ) {
+				return new WP_Error(
+					'rest_invalid_stored_value',
+					/* translators: %s: Property name. */
+					sprintf( __( 'The %s property has an invalid stored value, and cannot be updated to null.', 'acme-fix-images' ), ACME_FIX_IMAGES_OPTION_NAME ),
+					array( 'status' => 500 )
+				);
+			}
+
+			if ( ! $id || ! $thumbnails || ! $sanitized_options ) {
+				return new WP_Error(
+					'rest_missing_param',
+					__( 'Missing or invalid attachment id or thumbnails.', 'acme-fix-images' ),
+					array( 'status' => 400 )
+				);
+			}
+
+			$file_path = get_attached_file( $id );
+
+			if ( false === $file_path || ! file_exists( $file_path ) ) {
+				return new WP_Error(
+					'rest_invalid_param',
+					__( 'Invalid attachment id.', 'acme-fix-images' ),
+					array( 'status' => 400 )
+				);
+			}
+
+			set_time_limit( 150 );
+			/* Delete old images */
+			$deleted_msg = array();
+			if ( isset( $params['deleteOld'] ) && $params['deleteOld'] ) {
+				$deleted_msg = acme_fix_images_delete_old( $id, $file_path );
+			}
+
+			$get_metadata = acme_fix_images_wp_generate_attachment_metadata( $id, $file_path, $thumbnails, $sanitized_options );
+
+			wp_update_attachment_metadata( $id, $get_metadata['metadata'] );
+
+			return rest_ensure_response(
+				array(
+					'deleted_log' => $deleted_msg,
+					'attachment'  => get_post( $id ),
+					'created_log' => $get_metadata['msg'],
+				)
+			);
 		}
 
 
