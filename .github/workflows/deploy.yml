@@ -185,7 +185,7 @@ jobs:
           staging="deploy/package/acme-fix-images"
           mkdir -p "$staging/languages"
           for d in admin assets build includes; do cp -a "$d" "$staging/$d"; done
-          for f in acme-fix-images.php readme.txt readme.md LICENSE; do cp "$f" "$staging/$f"; done
+          for f in acme-fix-images.php uninstall.php readme.txt readme.md LICENSE; do cp "$f" "$staging/$f"; done
           test -f "$staging/acme-fix-images.php"
           test -f "$staging/LICENSE"
           test -f "$staging/readme.txt"
