@@ -10,7 +10,10 @@ AtrcApis.baseUrl({
 /* Settings */
 AtrcApis.register({
 	key: 'settings',
-	path: 'acme-fix-images/v1/settings',
+	// Register the full REST URL so atrc skips its wp-json/ prefixing,
+	// which corrupts rest_route URLs under plain permalinks.
+	// eslint-disable-next-line no-undef
+	path: acmeFixImagesLocalize.rest_url + 'acme-fix-images/v1/settings',
 	type: 'settings',
 	filterResult: (data) => {
 		const { response = {}, result } = data;
