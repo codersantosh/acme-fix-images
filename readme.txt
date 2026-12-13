@@ -5,7 +5,7 @@ Tags: regenerate-thumbnails, post-thumbnails, featured images, image crop
 Requires at least: 6.5
 Requires PHP: 7.2
 Tested up to: 7.2
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,10 @@ There are several reasons why you might need to regenerate thumbnails. These inc
 
 
 == Changelog ==
+
+= 2.0.6 – 2026-12-12 =
+* Added: uninstall.php removes the plugin's own settings option on uninstall. Deactivation still preserves settings.
+* Fixed: Hardened the JS translation string file (direct-access guard, translators comments).
 
 = 2.0.5 – 2026-12-09 =
 * Fixed: Image regeneration settings endpoint validates all inputs — missing, non-scalar, or wrongly-typed parameters now return a 400 JSON error instead of PHP warnings or a fatal TypeError, and unknown attachment IDs no longer report a false success. Trailing commas in function calls (a PHP 7.3+ syntax) were also removed so the declared PHP 7.2 minimum is real.

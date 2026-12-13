@@ -611,8 +611,8 @@ run_case(
 		$stable = preg_match( '/^Stable tag: (.+)$/m', $readme, $m ) ? trim( $m[1] ) : '';
 		$section = substr( $readme, strpos( $readme, '== Changelog ==' ) );
 		$latest  = preg_match( '/^= ([0-9]+\.[0-9]+\.[0-9]+)[^\n]*=$/m', $section, $m ) ? $m[1] : '';
-		check( '2.0.5' === $header, "metadata: header 2.0.5 (got $header)" );
-		check( defined( 'ACME_FIX_IMAGES_VERSION' ) && '2.0.5' === ACME_FIX_IMAGES_VERSION, 'metadata: version constant matches header' );
+		check( '2.0.6' === $header, "metadata: header 2.0.6 (got $header)" );
+		check( defined( 'ACME_FIX_IMAGES_VERSION' ) && '2.0.6' === ACME_FIX_IMAGES_VERSION, 'metadata: version constant matches header' );
 		check( $stable === $header, 'metadata: Stable tag matches header' );
 		check( $latest === $header, 'metadata: newest changelog entry matches header' );
 		check( ( $pkg['version'] ?? '' ) === $header, 'metadata: package.json version matches header' );
@@ -625,7 +625,7 @@ run_case(
 			check( false !== strpos( file_get_contents( $root . '/' . $inc ), "defined( 'ABSPATH' )" ), "guards: $inc has ABSPATH guard" );
 		}
 		$pot = file_exists( $root . '/languages/acme-fix-images.pot' ) ? file_get_contents( $root . '/languages/acme-fix-images.pot' ) : '';
-		check( false !== strpos( $pot, 'Project-Id-Version: Acme Fix Images - Regenerate Thumbnails 2.0.5' ), 'metadata: POT regenerated for 2.0.5' );
+		check( false !== strpos( $pot, 'Project-Id-Version: Acme Fix Images - Regenerate Thumbnails 2.0.6' ), 'metadata: POT regenerated for 2.0.6' );
 		foreach ( array( 'dashboard.asset.php', 'dashboard.css', 'dashboard.css.map', 'dashboard.js', 'dashboard.js.map' ) as $dash ) {
 			check( file_exists( $root . '/build/public/' . $dash ), "metadata: preserved legacy build/public/$dash present" );
 		}

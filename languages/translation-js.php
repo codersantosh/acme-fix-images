@@ -1,9 +1,15 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+/* translators: %s is the data store or process name. */
 __("Error while data store process for %s.","acme-fix-images");
 __("Error: Icon url should contain .svg extension","acme-fix-images");
 __("Error on icon url","acme-fix-images");
 __("Select","acme-fix-images");
 __("No types found!","acme-fix-images");
+/* translators: %s is the missing item value. */
 __("Item not found with value %s","acme-fix-images");
 __("Repeater fields","acme-fix-images");
 __("Delete","acme-fix-images");
@@ -41,7 +47,9 @@ __("Error occurred while regenerating image:","acme-fix-images");
 __("Resume regenerate","acme-fix-images");
 __("Pause process","acme-fix-images");
 __("Regenerate thumbnails","acme-fix-images");
+/* translators: %s is the updated item ID. */
 __("The item with id %s is updated successfully","acme-fix-images");
+/* translators: %s is the added item ID. */
 __("The item with id %s is added successfully","acme-fix-images");
 __("Deleted successfully","acme-fix-images");
-__("Updated successfully","acme-fix-images")
+__("Updated successfully","acme-fix-images");
